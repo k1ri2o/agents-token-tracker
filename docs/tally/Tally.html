@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Tally • Agent usage preview</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f7fa;--paper:#fff;--text:#151d32;--sub:#59677d;--line:#e0e5ee;--wash:#edf1f7;--accent:#3055e7;--tint:#ebf0ff;--ok:#098363;--warn:#ad541b;--a0:#4161f7;--a1:#fc875f;--a2:#9b79ed;--a3:#22b6a1;color-scheme:light}
+.dark{--bg:#10131b;--paper:#191e2b;--text:#f0f3ff;--sub:#abb6cb;--line:#2d374c;--wash:#272f40;--accent:#91acff;--tint:#252e51;--ok:#52dcb4;--warn:#ffa270;--a0:#6082ff;color-scheme:dark}
+body{margin:0;color:var(--text);background:var(--bg);font:14px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:8px 12px;cursor:pointer;font-weight:500}
+input{cursor:text;width:100%}
+button:hover,select:hover{background:var(--wash)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3vw,34px);line-height:1.2;font-weight:650;letter-spacing:-1.3px}
+h2{font-size:18px;letter-spacing:-.45px;font-weight:620}h3{font-size:15px;font-weight:600}
+small,.muted,p,footer{font-size:13px;color:var(--sub)}p{margin-top:5px}small{display:block;font-weight:400}
+svg{flex:none;vertical-align:middle}.row,.between,.nav,.brand,.pair,.links,.tools{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.links{gap:2px}.tools{gap:8px;flex-wrap:wrap}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.wrap,main,footer{width:min(1190px,93%);margin:auto}
+.nav{height:72px;gap:42px}.brand{font-size:25px;letter-spacing:-1px;font-weight:720;gap:9px}
+.brand svg{color:var(--accent)}.nav .tools{margin-left:auto}
+.tag,.status{font-size:12px;font-weight:550;display:inline-flex;gap:7px;align-items:center;color:var(--sub)}
+.tag{background:var(--wash);border-radius:6px;padding:5px 9px}
+.status{color:var(--ok)}.status:before,.dot{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;flex:none}
+.wait{color:var(--warn)}
+.plain,.links button,.icon,.link{border:none;background:transparent;padding:7px;color:var(--sub)}
+.links button{padding:8px 15px}.active,.links .active{color:var(--accent);background:var(--tint);font-weight:600}
+.link{font-size:13px;color:var(--accent);font-weight:600;padding:5px 6px}
+.title{margin:31px 0 23px}.period{display:flex;border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:3px}
+.period button{border:none;color:var(--sub);background:transparent;font-size:13px;padding:6px 12px;border-radius:6px}
+.period .chosen,.primary{background:var(--text);color:var(--paper)}.primary:hover{background:var(--accent);color:var(--paper)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:15px;min-width:0;box-shadow:0 2px 4px #13265203;overflow:hidden}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:20px 0}
+.metric{padding:0 25px;border-left:1px solid var(--line)}.metric:first-child{border:0}
+.num{font-size:clamp(26px,2.6vw,34px);font-weight:620;line-height:1.35;letter-spacing:-1.2px;margin:3px 0}
+.metric small{font-size:12px}.metric b{color:var(--accent);font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(345px,1fr);gap:18px;margin-top:18px}
+.pad{padding:22px 24px}.chart{display:grid;grid-template-columns:46px 1fr;margin-top:29px;height:197px;margin-bottom:35px}
+.axis,.plot{position:relative}.axis span,.date{font-size:11px;color:var(--sub);position:absolute;transform:translateY(50%);left:0}
+.plot{display:flex;justify-content:space-around;gap:0}.rule{position:absolute;height:0;left:0;right:0;border-top:1px dashed var(--line)}
+.bar{display:flex;flex-direction:column-reverse;align-items:center;position:relative;flex:1;min-width:0;background:transparent;padding:0;border:0;border-radius:4px}
+.bar i{display:block;width:68%;max-width:48px;border-bottom:1px solid var(--paper);border-radius:2px;min-height:1px}
+.bar:hover,.bar:focus-visible{background:var(--wash)}.date{bottom:-21px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#tip{position:fixed;pointer-events:none;display:none;background:var(--text);color:var(--paper);padding:12px 15px;border-radius:9px;z-index:4;min-width:185px;font-size:13px;box-shadow:0 8px 24px #0002}
+.band{display:flex;gap:3px;overflow:hidden;border-radius:5px;height:12px;margin:23px 0 14px}
+.agent{display:grid;grid-template-columns:1fr auto 48px;gap:9px;width:100%;align-items:center;padding:12px 0;border:none;border-bottom:1px solid var(--line);border-radius:0;text-align:left;font-weight:600;background:none}.agent:last-child{border:0}
+.agent small{text-align:right}.chip{display:grid;place-items:center;height:29px;width:29px;flex:none;border-radius:8px;background:color-mix(in srgb,var(--c) 15%,var(--paper));color:var(--c)}
+.wide{width:100%;text-align:left;border-radius:0;border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1.1fr 1fr 1fr .8fr;gap:10px;align-items:center;padding:14px 23px;font-size:14px}
+.wide span:last-child{text-align:right}
+.head{padding:18px 23px}.computer{padding:17px 0;border-bottom:1px solid var(--line)}
+.computer:last-child{border:0}.foot{margin:26px 0 36px;font-size:12px}
+.stack{display:grid;gap:16px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}.note{padding:16px 20px;border-radius:10px;background:var(--tint);color:var(--accent);font-size:14px;margin-top:18px}
+.flow{display:flex;align-items:center;justify-content:center;gap:22px;background:var(--tint);padding:30px;border-radius:13px;color:var(--accent);text-align:center}
+.flow div{display:grid;justify-items:center;gap:7px}.source{display:grid;align-items:start;grid-template-columns:1fr 1.6fr 1fr;gap:24px;padding:22px;border-top:1px solid var(--line)}
+dialog{border:none;border-radius:17px;width:min(455px,92%);color:var(--text);background:var(--paper);padding:27px;box-shadow:0 12px 60px #0002}
+dialog::backdrop{background:#0d153c60;backdrop-filter:blur(3px)}.item{padding:11px 0;border-bottom:1px solid var(--line)}
+.search{max-width:270px}.arrow{color:var(--accent)}
+@media(max-width:980px){.nav{gap:12px}.grid{grid-template-columns:1fr}.metric{padding:0 16px}.title{align-items:flex-start;flex-direction:column}.tools{gap:6px}.links button{padding:8px 10px}.pad{padding:20px}.nav .status{display:none}}
+@media(max-width:710px){.nav{height:auto;flex-wrap:wrap;padding:13px 0 9px}.links{order:3;width:100%;justify-content:space-between}.links button{font-size:13px}.wrap,main,footer{width:93%}.metrics{grid-template-columns:1fr 1fr;row-gap:18px;padding:16px 0}.metric:nth-child(3){border:none}.metric{padding:0 13px}.metric small{font-size:11px}.duo,.source{grid-template-columns:1fr}.title{margin:20px 0 15px;gap:14px}.title .tools{width:100%}.title select{flex:1;width:45%;padding:8px 5px;font-size:13px}.period{flex:1}.period button{flex:1}.grid{gap:12px;margin-top:12px}.wide{grid-template-columns:1.5fr 1fr .7fr;font-size:13px;gap:4px;padding:13px}.wide .model{display:none}.wide small{font-size:11px}.wide .row{gap:5px}.head,.pad{padding:16px}.chart{height:161px;grid-template-columns:37px 1fr}.chart .date,.axis span{font-size:10px}.flow{gap:10px;padding:18px 8px;font-size:12px}.flow small{font-size:11px}.source{gap:9px}.foot{flex-wrap:wrap}.search{max-width:56%}.chartTitle small{font-size:11px}.chip{height:24px;width:24px}.metric .muted{font-size:12px}h2{font-size:17px}.note{font-size:13px}.tools button{font-size:13px}}
+.peak{font-size:12px;padding:5px 9px;background:var(--tint);color:var(--accent);border:0;text-align:left}
+.peak:hover{background:var(--wash)}
+@media(max-width:365px){.links button{padding:7px 6px}.period button{padding:6px 8px}.chartTitle{align-items:flex-start;flex-direction:column;gap:2px}.metric .muted,.metric small{font-size:10px}.metric{padding:0 9px}}
+</style></head><body>
+<header><div class="wrap nav"><div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="currentColor"><path d="M1 28 9 8h7L8 28zm10 0 10-25h7L18 28zm10 0 7-17h7l-7 17z"/></svg>Tally</div><nav class="links" id="nav"></nav><div class="tools"><span class="tag">Sample data</span><button id="theme" class="icon" aria-label="Change theme" onclick="theme()"></button></div></div></header>
+<main id="main"></main><footer class="wrap"><div class="between foot"><span>Interactive proposal &nbsp; / &nbsp; Fictional usage and prices</span><span>Runs offline &nbsp; · &nbsp; No tracker connection</span></div></footer><div id="tip"></div><dialog id="modal"></dialog>
+<script>
+const $=id=>document.getElementById(id), agents=['Codex','Claude Code','Grok','Gemini CLI'],models=['GPT','Sonnet','Grok','Gemini Pro'],devs=['Desktop','MacBook'],projects=['Atlas','Orbit','Ledger','Studio','Beacon'],names=['Overview','History','Devices','Sources'];
+const paths={moon:'M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z',sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',pc:'M2 4h20v13H2zM12 17v4m-5 0h10',mac:'M4 5h16v12H4zM2 19h20',phone:'M6 2h12v20H6zM11 19h2',go:'M4 12h16m-6-6 6 6-6 6',close:'M5 5l14 14M19 5 5 19',csv:'M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5',0:'M4 6l6 6-6 6m8-1h8',1:'M12 2v20M2 12h20M5 5l14 14M5 19 19 5M8 3l8 18M3 16l18-8',2:'M4 19 20 5M6 14a7 7 0 0 1 10-9M18 10a7 7 0 0 1-10 9',3:'M12 2Q12 12 22 12Q12 12 12 22Q12 12 2 12Q12 12 12 2Z'};
+function icon(k,z=18){return '<svg aria-hidden="true" width="'+z+'" height="'+z+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
+function theme(toggle=true){if(toggle)document.body.classList.toggle('dark');$('theme').innerHTML=icon(document.body.classList.contains('dark')?'sun':'moon',20)}
+theme(false)
+let page=0,days=14,dev=-1,agent=-1,day=-1,q='',online=true,queue=[],data=[],seed=5,seq=0,sent=0;
+const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),fmt=n=>n.toLocaleString('en-US'),short=n=>n>=1e6?(n/1e6).toFixed(2)+'M':n>=1000?(n/1000).toFixed(n<10000?1:0)+'K':fmt(n),money=n=>'$'+n.toFixed(2),sum=(l,k='t')=>l.reduce((v,s)=>v+s[k],0),date=d=>new Date(Date.UTC(2026,11,30-d)).toLocaleString('en-US',{day:'numeric',month:'short',timeZone:'UTC'}),color=a=>'var(--a'+a+')',badge=a=>'<span class="chip" style="--c:'+color(a)+'">'+icon(a,17)+'</span>',dot=a=>'<i class="dot" style="color:'+color(a)+'"></i>';
+function session(d,a,v,min,t){
+let output=Math.round(t*(.06+rnd()*.21)),cache=Math.round((t-output)*(.45+rnd()*.42)),input=t-output-cache;
+return {id:++seq,d,a,v,min,t,input,output,cache,cost:(input+cache*.15+output*4)*[3,4,2,1.8][a]/1e6,project:projects[Math.floor(rnd()*5)],time:String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0')}}
+for(let d=59;d>=0;d--){
+let f=[.85,1.16,.54,.72,1.42,1.05,.72,.51,1.18,.98,.57,.9,.69,.43][d]||(.3+rnd()*.95);
+for(let a=0;a<4;a++)for(let i=0;i<Math.ceil([8,5,3,2][a]*f);i++)data.push(session(d,a,rnd()<(a===1?.36:.7)?0:1,430+Math.floor(rnd()*750),Math.round((13000+85000*rnd())*[1,.9,.76,.58][a])))}
+function filtered(prior=false){return data.filter(s=>(dev<0||s.v===dev)&&(agent<0||s.a===agent)&&s.d>=(prior?days:0)&&s.d<(prior?days*2:days)).sort((a,b)=>a.d-b.d||b.min-a.min||b.id-a.id)}
+function go(i){page=i;day=-1;q='';render();window.scrollTo(0,0)}
+function options(ls,x,fn,label){return `<select aria-label="${label}" onchange="${fn}=+this.value;day=-1;render()"><option value="-1">All ${label}</option>${ls.map((n,i)=>`<option value="${i}" ${i===x?'selected':''}>${n}</option>`).join('')}</select>`}
+function filters(){return `<div class="tools">${options(agents,agent,'agent','agents')}${options(devs,dev,'dev','devices')}<div class="period">${[7,14,30].map(i=>`<button class="${i===days?'chosen':''}" onclick="days=${i};day=-1;render()">${i}D</button>`).join('')}</div></div>`}
+function metric(title,value,sub){return `<div class="metric"><span class="muted">${title}</span><div class="num">${value}</div><small>${sub}</small></div>`}
+function delta(cur,last){return last?`<b>${cur>last?'↑':'↓'} ${Math.abs((cur/last-1)*100).toFixed(1)}%</b> vs. prior ${days}d`:'No comparison'}
+function overview(l){
+let b=filtered(true),t=sum(l),cache=sum(l,'cache'),stats=metric('Total tokens',short(t),delta(t,sum(b)))+metric('API equivalent',money(sum(l,'cost')),'Estimated at sample rates')+metric('Sessions',fmt(l.length),delta(l.length,b.length))+metric('Cached input',t?(100*cache/(t-sum(l,'output'))).toFixed(1)+'%':'—',short(cache)+' tokens reused')
+let split=agents.map((n,a)=>({a,n,v:sum(l.filter(s=>s.a===a))})).filter(s=>s.v).sort((x,y)=>y.v-x.v);
+return `<section class="card metrics">${stats}</section><div class="grid"><div class="card pad"><div class="between chartTitle"><h2>Daily tokens</h2><small>Select a bar for sessions</small></div>${chart(l)}</div>
+<div class="card pad"><div class="between"><h2>Agent mix</h2><small>By tokens</small></div><div class="band">${split.map(s=>`<i style="flex:${s.v};background:${color(s.a)}"></i>`).join('')}</div>
+${split.map(s=>`<button class="agent" onclick="agent=${s.a};go(1)"><span class="row">${badge(s.a)}${s.n}</span><span>${short(s.v)}</span><small>${(100*s.v/t).toFixed(0)}%</small></button>`).join('')||'<p>No sessions</p>'}</div></div>
+<div class="grid"><div class="card"><div class="head between"><h2>Recent sessions</h2><button class="link" onclick="go(1)">All sessions →</button></div>${rows(l.slice(0,4))}</div><div class="card pad"><div class="between"><h2>Device sync</h2><button class="link" onclick="go(2)">Details →</button></div>${computers()}<p>${online?'Both devices are up to date.':'Mac totals include only the last successful sync.'}</p></div></div>`}
+let buckets=[]
+function chart(l){
+buckets=Array.from({length:days},(_,d)=>agents.map((_,a)=>sum(l.filter(s=>s.d===d&&s.a===a))))
+let m=Math.max(...buckets.map(b=>b.reduce((x,y)=>x+y,0)),1),step=Math.ceil(m/4/(m>400000?50000:10000))*(m>400000?50000:10000),ticks=[0,1,2,3,4]
+return `<div class="chart"><div class="axis">${ticks.map(i=>`<span style="bottom:${25*i}%">${short(step*i)}</span>`).join('')}</div><div class="plot">${ticks.map(i=>`<i class="rule" style="bottom:${25*i}%"></i>`).join('')}${buckets.map((b,d)=>`<button aria-label="${date(d)}, ${fmt(b.reduce((x,y)=>x+y))} tokens" class="bar" onfocus="tip(this,${d})" onblur="hide()" onmouseenter="tip(this,${d})" onmouseleave="hide()" onclick="go(1);day=${d};render()">${b.map((v,a)=>v?`<i style="height:${v*25/step}%;background:${color(a)}"></i>`:'').join('')}<span class="date">${(d===0||d===days-1||(d%(days===30?5:days===14?2:1)===0&&d<days-2))?date(d).split(' ')[1]:''}</span></button>`).reverse().join('')}</div></div>`}
+function tip(el,d){let box=el.getBoundingClientRect(),t=$('tip');t.innerHTML='<b>'+date(d)+' · '+short(buckets[d].reduce((a,b)=>a+b))+'</b>'+buckets[d].map((v,a)=>v?`<div class="between">${dot(a)} ${agents[a]} <b style="margin-left:auto">${short(v)}</b></div>`:'').join('');Object.assign(t.style,{display:'block',left:Math.max(5,Math.min(innerWidth-210,box.left-70))+'px',top:Math.max(5,box.top-92)+'px'})}
+function addPeak(l){
+let d=buckets.map((v,i)=>[v.reduce((a,b)=>a+b),i]).sort((x,y)=>y[0]-x[0])[0];if(!d[0])return;
+let s=l.filter(s=>s.d===d[1]).sort((a,b)=>b.t-a.t)[0],btn=document.createElement('button');btn.className='peak';btn.textContent='Peak on '+date(d[1])+' · '+short(d[0])+' tokens · Largest session in '+s.project+' →';btn.onclick=()=>{go(1);day=d[1];render()};document.querySelector('.chart').after(btn)
+}
+function hide(){$('tip').style.display='none'}
+function rows(l){return l.map(s=>`<button class="wide" onclick="details(${s.id})"><span class="row">${badge(s.a)}<span>${s.project}<small>${agents[s.a]}</small></span></span><span class="model">${models[s.a]}<small>${devs[s.v]}</small></span><span>${short(s.t)}<small>${money(s.cost)} est.</small></span><span>${s.time}<small>${date(s.d)}</small></span></button>`).join('')||'<div class="pad">No matching sessions. Try another device or agent.</div>'}
+function details(id){
+let s=data.find(s=>s.id===id)
+$('modal').innerHTML=`<div class="between"><div class="row">${badge(s.a)}<h2>${s.project} / ${agents[s.a]}</h2></div><button class="icon" aria-label="Close details" onclick="$('modal').close()">${icon('close')}</button></div><p>${devs[s.v]} · ${date(s.d)} at ${s.time} UTC · #${s.id}</p><br>${[['Model',models[s.a]],['Fresh input',fmt(s.input)],['Cached input',fmt(s.cache)],['Output',fmt(s.output)],['Total tokens',fmt(s.t)],['Est. API equivalent',money(s.cost)]].map(([k,v])=>`<div class="between item">${k}<strong>${v}</strong></div>`).join('')}<div class="note">Sample session. The estimate compares API rates. Subscription charges are tracked separately.</div>`
+$('modal').showModal()}
+function historyList(){return filtered().filter(s=>(day<0||day===s.d)&&[s.project,models[s.a],agents[s.a],devs[s.v]].join(' ').toLowerCase().includes(q.toLowerCase().trim()))}
+function refreshRows(){let l=historyList();$('stats').textContent=l.length+' sessions · '+fmt(sum(l))+' tokens · '+money(sum(l,'cost'))+' est.';$('rows').innerHTML=rows(l)}
+function historyView(){return `<section class="card"><div class="between head"><div class="search"><input type="search" placeholder="Project, agent or model" aria-label="Search sessions" oninput="q=this.value;refreshRows()" id="search"></div><button class="row" onclick="download()">${icon('csv',16)} Export CSV</button></div><div class="between" style="padding:0 23px 15px"><small id="stats"></small>${day>=0?`<button class="link" onclick="day=-1;render()">${date(day)} ×</button>`:''}</div><div id="rows"></div></section>`}
+function download(){let csv=['session_id,date_utc,time_utc,device,project,agent,model,fresh_input,cached_input,output,total,estimated_usd',...historyList().map(s=>[s.id,new Date(Date.UTC(2026,11,30-s.d)).toISOString().slice(0,10),s.time,devs[s.v],s.project,agents[s.a],models[s.a],s.input,s.cache,s.output,s.t,s.cost.toFixed(5)].join(','))].join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='tally-sample.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function computers(){return devs.map((n,i)=>`<div class="between computer"><div class="row">${icon(i?'mac':'pc',23)}<div><h3>${n}</h3><small>${i?'macOS · Collector':'Windows · Hub'}</small></div></div><span class="status ${i&&!online?'wait':''}">${i?(online?'Synced':queue.length+' queued'):'Online'}</span></div>`).join('')}
+function toggleSync(){if(online){online=false;sent=0;queue.push(session(0,0,1,1200,48000))}else{sent=queue.length;data.push(...queue);queue=[];online=true}render()}
+function devices(){return `<section class="stack"><div class="flow"><div>${icon('mac',36)}<b>MacBook</b><small>Local history</small></div>${online?icon('go',26):'×'}<div>${icon('pc',36)}<b>Desktop</b><small>Combined history</small></div>${icon('go',26)}<div>${icon('phone',36)}<b>Phone</b><small>Tailnet viewer</small></div></div>
+<div class="duo"><article class="card pad"><h2>Paired computers</h2>${computers()}<p>${fmt(data.length)} sessions on the hub · 60 days of sample history</p></article>
+<article class="card pad"><h2>Try an offline sync</h2><p>Disconnect the Mac to simulate a new 48K-token Codex session. Reconnect to see the desktop catch up.</p><div class="note" role="status">${online?(sent?'Synced '+sent+' new session'+(sent>1?'s':'')+' to the desktop. Check History on the MacBook filter.':'The Mac queue is empty.'):'Saved on Mac · '+fmt(sum(queue))+' tokens awaiting delivery.'}</div><br><div class="tools"><button class="primary" onclick="toggleSync()">${online?'Disconnect Mac':'Reconnect & sync'}</button>${online?'':`<button onclick="queue.push(session(0,0,1,1200+Math.min(230,queue.length),48000));render()">Add session</button>`}</div></article></div>
+<article class="card pad"><h2>Private access</h2><p>The proposed viewer uses Tailscale Serve with an owner sign-in. Collectors can only send their own data. Pairing, revocation and backups stay on the desktop.</p><p>While the desktop sleeps, remote viewing pauses. Each computer keeps recording locally.</p></article></section>`}
+function sources(){return `<article class="card"><div class="head"><h2>Proposed connectors</h2><p>Detected tools appear automatically. This preview uses sample records only.</p></div>${[
+['Local session records','Read active and archived usage. Preserve fork detection.','Detected'],
+['Local records or metrics','Import supported usage fields. Use one source per stream to prevent overlap.','Detected'],
+['Grok SDK or API','Capture counts from supported integrations. Check the local client before promising past usage.','Client dependent'],
+['Local session records','Validate the installed file format and cache counters before enabling.','After core release'],
+['Other agents','Accept mapped CSV, JSON or local OpenTelemetry metrics. Show missing fields as unknown.','Import or adapter']].map(([k,v,g],a)=>`<section class="source"><h3 class="row">${a<4?badge(a):''}${agents[a]||'More agents'}</h3><div><b>${k}</b><p>${v}</p></div><div><span class="tag">${g}</span></div></section>`).join('')}</article><div class="note">Project aliases are optional. Chats, code, folder paths and account credentials stay out of the usage database.</div>`}
+function render(){hide();$('nav').innerHTML=names.map((n,i)=>`<button class="${page===i?'active':''}" onclick="go(${i})" ${page===i?'aria-current="page"':''}>${n}</button>`).join('');$('main').innerHTML=`<section class="between title"><div><h1>${['Usage overview','Session history','Devices & sync','Data sources'][page]}</h1><p>${page<2?date(days-1)+' – '+date(0)+', 2026 · UTC'+(online?'':' · Mac sync paused'):page===2?'Desktop hub · Private tailnet':'Coverage by agent and collection method'}</p></div>${page<2?filters():''}</section>`+[()=>overview(filtered()),historyView,devices,sources][page]();if(page===0)addPeak(filtered());if(page===1){$('search').value=q;refreshRows()}}
+render()
+</script></body></html>
